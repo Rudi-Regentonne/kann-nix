@@ -1,0 +1,62 @@
+[general]
+destination = "$HOME/.config/hypr/monitors.conf"
+
+[power_events]
+
+[power_events.dbus_query_object]
+path = "/org/freedesktop/UPower/devices/line_power_ACAD"
+
+[[power_events.dbus_signal_match_rules]]
+object_path = "/org/freedesktop/UPower/devices/line_power_ACAD"
+
+
+[profiles.Home]
+config_file = "/home/qajus/.config/hyprdynamicmonitors/hyprconfigs/Home.go.tmpl"
+config_file_type = "template"
+[profiles.Home.conditions]
+
+[[profiles.Home.conditions.required_monitors]]
+description = "BOE NE135A1M-NY1"
+monitor_tag = "monitor0"
+
+[[profiles.Home.conditions.required_monitors]]
+description = "Samsung Electric Company LC34G55T HNTW401496"
+monitor_tag = "monitor1"
+
+
+[profiles.standalone]
+config_file = "/home/qajus/.config/hyprdynamicmonitors/hyprconfigs/standalone.go.tmpl"
+config_file_type = "template"
+[profiles.standalone.conditions]
+
+[[profiles.standalone.conditions.required_monitors]]
+description = "BOE NE135A1M-NY1"
+monitor_tag = "monitor0"
+
+
+[profiles.DHBW-A266]
+config_file = "/home/qajus/.config/hyprdynamicmonitors/hyprconfigs/DHBW-A266.go.tmpl"
+config_file_type = "template"
+[profiles.DHBW-A266.conditions]
+
+[[profiles.DHBW-A266.conditions.required_monitors]]
+description = "BOE NE135A1M-NY1"
+monitor_tag = "monitor0"
+
+[[profiles.DHBW-A266.conditions.required_monitors]]
+description = "Crestron Electronics Inc. Crestron"
+monitor_tag = "monitor1"
+
+
+[profiles.altrhein]
+config_file = "/home/qajus/.config/hyprdynamicmonitors/hyprconfigs/altrhein.go.tmpl"
+config_file_type = "template"
+[profiles.altrhein.conditions]
+
+[[profiles.altrhein.conditions.required_monitors]]
+description = "BOE NE135A1M-NY1"
+monitor_tag = "monitor0"
+
+[[profiles.altrhein.conditions.required_monitors]]
+description = "Samsung Electric Company SyncMaster 0x00000001"
+monitor_tag = "monitor1"

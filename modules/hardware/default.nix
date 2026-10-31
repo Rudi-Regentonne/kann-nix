@@ -1,0 +1,11 @@
+# Hardware feature modules (toggleable per host).
+
+{ ... }:
+
+{
+  imports = [
+    ./laptop.nix
+    ./fingerprint.nix
+    ./secure-boot.nix
+  ];
+}

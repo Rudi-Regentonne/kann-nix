@@ -1,0 +1,19 @@
+always_show_default = true
+command = '/home/qajus/.config/elephant/firefox-search.sh'
+engines_as_actions = false
+history = true
+history_when_empty = false
+text_prefix = 'Search Firefox: '
+
+[Config]
+hide_from_providerlist = false
+icon = 'firefox'
+min_score = 20
+name_pretty = 'Firefox Search'
+
+[[entries]]
+default = true
+name = "DuckDuckGo"
+url = "https://duckduckgo.com/?q=%TERM%"
+prefix = "?"
+icon = "firefox"

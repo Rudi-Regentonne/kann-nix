@@ -1,0 +1,124 @@
+# Desktop environment (Hyprland + ReGreet), audio (PipeWire), keyboard, and fonts.
+
+{ pkgs, ... }:
+
+{
+  # ---------------------------------------------------------------- audio
+  security.rtkit.enable = true;
+  services.pipewire = {
+    enable = true;
+    alsa.enable = true;
+    alsa.support32Bit = true;
+    pulse.enable = true;
+    wireplumber.enable = true;
+  };
+
+  # ------------------------------------------------------------- desktop
+  programs.hyprland.enable = true;
+  programs.hyprland.withUWSM = true;
+  programs.hyprland.xwayland.enable = true;
+  programs.hyprlock.enable = true;
+  services.hypridle.enable = true;
+
+  services.greetd = {
+    enable = true;
+    settings.default_session = {
+      user = "greeter";
+      command = "dbus-run-session ${pkgs.cage}/bin/cage -s -mlast -d -- ${pkgs.regreet}/bin/regreet";
+    };
+  };
+
+  services.displayManager.regreet = {
+    enable = true;
+    theme = {
+      name = "catppuccin-mocha-mauve-standard";
+      package = pkgs.catppuccin-gtk.override {
+        variant = "mocha";
+        accents = [ "mauve" ];
+        size = "standard";
+      };
+    };
+    font = {
+      package = pkgs.inter;
+      name = "Inter";
+      size = 15;
+    };
+    cursorTheme = {
+      package = pkgs.bibata-cursors;
+      name = "Bibata-Modern-Ice";
+    };
+    settings = {
+      greeting = "";
+      clock = true;
+      commands = {
+        reboot = [ "systemctl" "reboot" ];
+        poweroff = [ "systemctl" "poweroff" ];
+      };
+    };
+    extraCss = ''
+      window {
+        background-color: #1e1e2e;
+      }
+      box#main {
+        background: rgba(24, 24, 37, 0.85);
+        border-radius: 16px;
+        padding: 40px 60px;
+      }
+      entry {
+        border-radius: 8px;
+        padding: 8px 12px;
+        font-size: 15px;
+      }
+      button {
+        border-radius: 8px;
+        padding: 8px 16px;
+      }
+    '';
+  };
+
+  users.users.greeter.extraGroups = [ "video" ];
+
+  services.xserver.xkb.layout = "de";
+  services.xserver.xkb.variant = "neo_qwertz";
+  console.useXkbConfig = true;
+
+  xdg.portal = {
+    enable = true;
+    extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
+  };
+
+  services.gnome.gnome-keyring.enable = true;
+  security.pam.services.login.enableGnomeKeyring = true;
+
+  # ------------------------------------------------------------- fonts
+  fonts.packages = with pkgs; [
+    meslo-lgs-nf
+    nerd-fonts.jetbrains-mono
+    nerd-fonts.caskaydia-cove
+    noto-fonts
+    noto-fonts-color-emoji
+  ];
+  # waybar/style.css asks for this family name. The package ships the Mono face.
+  fonts.fontconfig.localConf = ''
+    <?xml version="1.0"?>
+    <!DOCTYPE fontconfig SYSTEM "fonts.dtd">
+    <fontconfig>
+      <alias>
+        <family>MesloLGS Nerd Font Mono Bold</family>
+        <prefer><family>MesloLGS Nerd Font Mono</family></prefer>
+      </alias>
+    </fontconfig>
+  '';
+
+  environment.sessionVariables = {
+    UWSM_SILENT_START = "1";
+    NIXOS_OZONE_WL = "1";
+    MOZ_ENABLE_WAYLAND = "1";
+  };
+
+  # Needed in system PATH so systemd user services like hypridle.service (and hyprlock) can find them.
+  environment.systemPackages = with pkgs; [
+    brightnessctl
+    fortune
+  ];
+}

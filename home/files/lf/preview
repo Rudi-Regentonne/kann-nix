@@ -1,0 +1,90 @@
+#!/bin/sh
+
+draw() {
+  # Zeichne Bild mit kitten icat an Position (x,y) mit Größe (w x h)
+  kitten icat --stdin no --transfer-mode memory --place "${w}x${h}@${x}x${y}" "$1" </dev/null >/dev/tty
+  exit 1
+}
+
+file="$1"
+w="$2"
+h="$3"
+x="$4"
+y="$5"
+
+if [ -L "$file" ]; then
+  TARGET=$(readlink -f "$file")
+  if [ ! -f "$TARGET" ]; then
+    echo "Symlink-target '$TARGET' does not exist"
+    exit 0
+  fi
+  file="$TARGET"
+fi
+
+case "$(printf "%s\n" "$(readlink -f "$file")" | tr '[:upper:]' '[:lower:]')" in
+*.tgz | *.tar.gz) tar tzf "$file" ;;
+*.tar.bz2 | *.tbz2) tar tjf "$file" ;;
+*.tar.txz | *.txz) xz --list "$file" ;;
+*.tar) tar tf "$file" ;;
+*.zip | *.jar | *.war | *.ear | *.oxt) unzip -l "$file" ;;
+*.rar) unrar l "$file" ;;
+*.7z) 7z l "$file" ;;
+*.[1-8]) man "$file" | col -b ;;
+*.o) nm "$file" ;;
+*.torrent) transmission-show "$file" ;;
+*.iso) iso-info --no-header -l "$file" ;;
+*.odt | *.ods | *.odp | *.sxw) odt2txt "$file" ;;
+*.doc) catdoc "$file" ;;
+*.docx) docx2txt "$file" - ;;
+*.xls | *.xlsx)
+  ssconvert --export-type=Gnumeric_stf:stf_csv "$file" "fd://1" |
+    if command -v bat >/dev/null 2>&1; then
+      bat --language=csv --color=always --style=plain --pager=never
+    else
+      cat
+    fi
+  ;;
+*.pdf)
+  # Erzeuge JPEG-Vorschau und zeige Bild
+  CACHE="$HOME/.cache/lf/thumbnail.$(stat --printf '%n\0%i\0%F\0%s\0%W\0%Y' -- "$file" | sha256sum | awk '{print $1}')).jpg"
+  [ ! -f "$CACHE" ] && pdftoppm -jpeg -f 1 -singlefile "$file" "${CACHE%.jpg}"
+  draw "$CACHE"
+  ;;
+*.avi | *.mp4 | *.wmv | *.dat | *.3gp | *.ogv | *.mkv | *.mpg | *.mpeg | *.vob | *.fl[icv] | *.m2v | *.mov | *.webm | *.ts | *.mts | *.m4v | *.r[am] | *.qt | *.divx)
+  # Video-Thumbnail erzeugen (wenn vidthumb verfügbar)
+  CACHE="$HOME/.cache/lf/thumbnail.$(stat --printf '%n\0%i\0%F\0%s\0%W\0%Y' -- "$file" | sha256sum | awk '{print $1}')).jpg"
+  [ ! -f "$CACHE" ] && ffmpegthumbnailer -i "$file" -o "$CACHE" -s 0 -q 5
+  draw "$CACHE"
+  ;;
+*.bmp | *.jpg | *.jpeg | *.png | *.xpm | *.webp | *.gif | *.jfif)
+  draw "$file"
+  ;;
+*.svg)
+  # SVG in PNG rendern und anzeigen
+  CACHE="$HOME/.cache/lf/thumbnail.$(stat --printf '%n\0%i\0%F\0%s\0%W\0%Y' -- "$file" | sha256sum | awk '{print $1}')).png"
+  [ ! -f "$CACHE" ] && rsvg-convert -o "$CACHE" "$file"
+  draw "$CACHE"
+  ;;
+*)
+  # Prüfe, ob Textdatei, sonst Metadaten oder Hexdump
+  if file --mime-type "$file" | grep -q 'text/'; then
+    if command -v bat >/dev/null 2>&1; then
+      bat --color=always --style=plain --pager=never "$file"
+    else
+      cat "$file"
+    fi
+  else
+    META="$(exiftool "$file")"
+    if [ -n "$META" ] && [ "$META" != "Binary file" ]; then
+      echo "$META"
+    else
+      echo "Binary file: $(file "$file")"
+      echo "Erste 256 Bytes (Hexdump):"
+      head -c 256 "$file" | hexdump -C
+    fi
+  fi
+  ;;
+
+esac
+
+exit 0

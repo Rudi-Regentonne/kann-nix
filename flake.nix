@@ -1,0 +1,112 @@
+{
+  description = "Multi-host NixOS configuration (Impermanence + Disko + Hyprland + SOPS)";
+
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+
+    home-manager = {
+      url = "github:nix-community/home-manager";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    disko = {
+      url = "github:nix-community/disko";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    nixos-hardware.url = "github:NixOS/nixos-hardware";
+
+    impermanence.url = "github:nix-community/impermanence";
+
+    sops-nix = {
+      url = "github:Mic92/sops-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    lanzaboote = {
+      url = "github:nix-community/lanzaboote";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+  };
+
+  outputs =
+    { self
+    , nixpkgs
+    , home-manager
+    , disko
+    , nixos-hardware
+    , impermanence
+    , lanzaboote
+    , sops-nix
+    , ...
+    }@inputs:
+    let
+      system = "x86_64-linux";
+      pkgs = import nixpkgs {
+        inherit system;
+        config.allowUnfree = true;
+      };
+
+      mkHost = hostPath: extraModules:
+        nixpkgs.lib.nixosSystem {
+          inherit system;
+          specialArgs = { inherit inputs; };
+          modules = [
+            ./modules/common
+            ./modules/hardware
+            ./modules/disko/btrfs-luks-tmpfs.nix
+            disko.nixosModules.disko
+            home-manager.nixosModules.home-manager
+            impermanence.nixosModules.impermanence
+            lanzaboote.nixosModules.lanzaboote
+            sops-nix.nixosModules.sops
+            hostPath
+            {
+              home-manager = {
+                useGlobalPkgs = true;
+                useUserPackages = true;
+                backupFileExtension = "hm-bak";
+                users.qajus = import ./home/home.nix;
+              };
+            }
+          ] ++ extraModules;
+        };
+
+      frankSystem = mkHost ./hosts/frank [ ];
+
+      installerSystem = nixpkgs.lib.nixosSystem {
+        inherit system;
+        specialArgs = { inherit inputs; };
+        modules = [
+          ./iso
+        ];
+      };
+    in
+    {
+      nixosConfigurations = {
+        frank = frankSystem;
+        Frank = frankSystem;
+        installer = installerSystem;
+      };
+
+      packages.${system} = {
+        iso = installerSystem.config.system.build.isoImage;
+      };
+
+      # Tools for working on this repo. No Node, no JDK.
+      devShells.${system}.default = pkgs.mkShell {
+        packages = with pkgs; [
+          age
+          age-plugin-yubikey
+          git
+          nil
+          nixpkgs-fmt
+          sbctl
+          sops
+          yubikey-manager
+        ];
+      };
+
+      formatter.${system} = pkgs.nixpkgs-fmt;
+    };
+}
