@@ -7,5 +7,6 @@
     ./laptop.nix
     ./fingerprint.nix
     ./secure-boot.nix
+    ./spacemouse.nix
   ];
 }

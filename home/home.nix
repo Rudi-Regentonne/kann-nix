@@ -6,6 +6,10 @@ let
   files = ./files;
 in
 {
+  imports = [
+    ./modules/hyprdynamicmonitors.nix
+  ];
+
   home.username = "qajus";
   home.homeDirectory = "/home/qajus";
   home.stateVersion = "25.11";
@@ -29,6 +33,7 @@ in
   xdg.mimeApps = {
     enable = true;
     defaultApplications = {
+      "application/pdf" = "firefox.desktop";
       "text/html" = "firefox.desktop";
       "x-scheme-handler/http" = "firefox.desktop";
       "x-scheme-handler/https" = "firefox.desktop";
@@ -52,8 +57,8 @@ in
       vim = "nvim";
       hdm = "hyprdynamicmonitors tui";
       zed = "zeditor";
-      sys-switch = "sudo nixos-rebuild switch --flake ~/Frank";
-      sys-update = "nix flake update --flake ~/Frank && sudo nixos-rebuild switch --flake ~/Frank";
+      sys-switch = "sudo nixos-rebuild switch --flake ~/Frank && systemctl --user restart elephant.service walker.service";
+      sys-update = "nix flake update --flake ~/Frank && sudo nixos-rebuild switch --flake ~/Frank && systemctl --user restart elephant.service walker.service";
     };
     initContent = ''
       lfcd() {
@@ -94,8 +99,8 @@ in
       vim = "nvim";
       hdm = "hyprdynamicmonitors tui";
       zed = "zeditor";
-      sys-switch = "sudo nixos-rebuild switch --flake ~/Frank";
-      sys-update = "nix flake update --flake ~/Frank && sudo nixos-rebuild switch --flake ~/Frank";
+      sys-switch = "sudo nixos-rebuild switch --flake ~/Frank && systemctl --user restart elephant.service walker.service";
+      sys-update = "nix flake update --flake ~/Frank && sudo nixos-rebuild switch --flake ~/Frank && systemctl --user restart elephant.service walker.service";
     };
     initExtra = ''
       lfcd() {
@@ -191,7 +196,15 @@ in
     MOZ_ENABLE_WAYLAND = "1";
     NIXOS_OZONE_WL = "1";
     GTK_THEME = "Adwaita-dark";
+    HYPRSHOT_DIR = "${config.home.homeDirectory}/Media/Screenshots";
   };
+
+  systemd.user.tmpfiles.rules = [
+    "d ${config.home.homeDirectory}/Media/Screenshots 0755 qajus users -"
+    "d ${config.home.homeDirectory}/.cache/lf 0700 qajus users -"
+    "d ${config.home.homeDirectory}/.config/discord/discord_asset_cache/openh264 0700 qajus users -"
+    "L+ ${config.home.homeDirectory}/.config/discord/discord_asset_cache/openh264/libopenh264-2.5.1-linux64.7.so - - - - ${pkgs.openh264}/lib/libopenh264.so.7"
+  ];
 
   xdg.configFile."uwsm/env".source =
     "${config.home.sessionVariablesPackage}/etc/profile.d/hm-session-vars.sh";
@@ -246,6 +259,7 @@ in
     pavucontrol
     solaar
     opencode
+    gimp
 
     # lf preview / cleaner
     p7zip
@@ -290,6 +304,8 @@ in
     _7zz
     fortune
     cowsay
+    freecad
+    calculix-ccx
     openconnect
     orca-slicer
     podman-compose
@@ -308,7 +324,9 @@ in
     bitwarden-cli
     chromium
     vscode
-    discord
+    (discord.override {
+      commandLineArgs = "--enable-features=VaapiVideoDecoder,VaapiVideoEncoder,VaapiIgnoreDriverChecks";
+    })
     gram
     heroic
     inkscape
@@ -316,7 +334,6 @@ in
     mission-center
     nmap
     obsidian
-    hyprdynamicmonitors
     nerd-fonts.caskaydia-cove
   ];
 
@@ -332,9 +349,8 @@ in
     };
     "lf/icons".source = "${files}/lf/icons";
 
-    "hypr/hyprland.conf".source = "${files}/hypr/hyprland.conf";
     "hypr/hyprland.lua".source = "${files}/hypr/hyprland.lua";
-    "hypr/monitors.conf".source = "${files}/hypr/monitors.conf";
+    "hypr/parse_monitor.lua".source = "${files}/hypr/parse_monitor.lua";
     "hypr/hypridle.conf".source = "${files}/hypr/hypridle.conf";
     "hypr/hyprlock.conf".source = "${files}/hypr/hyprlock.conf";
     "hypr/hyprpaper.conf".source = "${files}/hypr/hyprpaper.conf";
@@ -379,8 +395,6 @@ in
       executable = true;
     };
 
-    "hyprdynamicmonitors".source = "${files}/hyprdynamicmonitors";
-
     "nvim" = {
       source = "${files}/nvim";
       recursive = true;
@@ -390,6 +404,8 @@ in
   systemd.user.services.elephant = {
     Unit = {
       Description = "Elephant Data Provider and Executor";
+      PartOf = [ "graphical-session.target" ];
+      After = [ "graphical-session.target" ];
     };
     Service = {
       Type = "simple";
@@ -398,14 +414,18 @@ in
       RestartSec = 1;
     };
     Install = {
-      WantedBy = [ "default.target" ];
+      WantedBy = [ "graphical-session.target" ];
     };
   };
 
   systemd.user.services.walker = {
     Unit = {
       Description = "Walker Daemon Service";
-      After = [ "elephant.service" ];
+      PartOf = [ "graphical-session.target" ];
+      After = [
+        "graphical-session.target"
+        "elephant.service"
+      ];
     };
     Service = {
       Type = "simple";
@@ -414,7 +434,7 @@ in
       RestartSec = 1;
     };
     Install = {
-      WantedBy = [ "default.target" ];
+      WantedBy = [ "graphical-session.target" ];
     };
   };
 

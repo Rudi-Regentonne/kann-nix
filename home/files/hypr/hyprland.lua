@@ -5,58 +5,8 @@
 ---- MONITORS ----
 ------------------
 
--- Parse and load monitor config (dynamically maintained by hyprdynamicmonitors)
-local function parse_monitor_line(line)
-    local parts = {}
-    for part in line:gmatch("[^,]+") do
-        table.insert(parts, (part:gsub("^%s*(.-)%s*$", "%1")))
-    end
-    if #parts < 4 then return nil end
-    local spec = {
-        output   = parts[1],
-        mode     = parts[2],
-        position = parts[3],
-        scale    = tonumber(parts[4]) or parts[4],
-    }
-    local i = 5
-    while i <= #parts do
-        local key = parts[i]:lower()
-        local val = parts[i + 1]
-        if key == "transform" and val then
-            spec.transform = tonumber(val) or 0
-            i = i + 2
-        elseif key == "vrr" and val then
-            spec.vrr = tonumber(val) or 0
-            i = i + 2
-        elseif key == "mirror" and val then
-            spec.mirror = val
-            i = i + 2
-        elseif key == "bitdepth" and val then
-            spec.bitdepth = tonumber(val) or val
-            i = i + 2
-        else
-            i = i + 1
-        end
-    end
-    return spec
-end
-
-local function load_monitors(path)
-    local f = io.open(path, "r")
-    if not f then return end
-    for line in f:lines() do
-        local m = line:match("^%s*monitor%s*=%s*(.-)%s*$")
-        if m and m ~= "" and not m:match("^#") then
-            local spec = parse_monitor_line(m)
-            if spec then
-                hl.monitor(spec)
-            end
-        end
-    end
-    f:close()
-end
-
-load_monitors(os.getenv("HOME") .. "/.config/hypr/monitors.conf")
+dofile(os.getenv("HOME") .. "/.config/hypr/parse_monitor.lua")
+    .load_file(os.getenv("HOME") .. "/.config/hypr/monitors.conf")
 
 ---------------------
 ---- MY PROGRAMS ----
@@ -73,9 +23,6 @@ local menu        = "walker"
 hl.on("hyprland.start", function()
     hl.exec_cmd("swaync & hyprpaper")
     hl.exec_cmd(os.getenv("HOME") .. "/.config/waybar/waybar-helper.sh")
-    hl.exec_cmd("elephant")
-    hl.exec_cmd("walker --gapplication-service")
-    hl.exec_cmd("hyprdynamicmonitors run")
     hl.exec_cmd("nm-applet")
     hl.exec_cmd("hyprpolkitagent")
     hl.exec_cmd("gnome-keyring-daemon --start --components=secrets")
@@ -217,8 +164,8 @@ hl.bind(mainMod .. " + E",      hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + V",      hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + space",  hl.dsp.exec_cmd(menu))
 
-hl.bind("PRINT",         hl.dsp.exec_cmd("hyprshot -m window"))
-hl.bind("SHIFT + PRINT", hl.dsp.exec_cmd("hyprshot -m region"))
+hl.bind("PRINT",         hl.dsp.exec_cmd("hyprshot -m window -o $HOME/Media/Screenshots"))
+hl.bind("SHIFT + PRINT", hl.dsp.exec_cmd("hyprshot -m region -o $HOME/Media/Screenshots"))
 
 -- Move focus with mainMod + hjkl
 hl.bind(mainMod .. " + h", hl.dsp.focus({ direction = "left" }))
@@ -283,4 +230,12 @@ hl.window_rule({
         pin        = false,
     },
     no_focus = true,
+})
+
+-- Disable fade animations on slurp/hyprpicker overlays so their selection
+-- box and crosshair cursor do not appear in hyprshot screenshots.
+hl.layer_rule({
+    name    = "no-anim-selection",
+    match   = { namespace = "^(selection|hyprpicker)$" },
+    no_anim = true,
 })

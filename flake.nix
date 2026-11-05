@@ -47,7 +47,7 @@
         config.allowUnfree = true;
       };
 
-      mkHost = hostPath: extraModules:
+      mkHost = { hostPath, homeModule, extraModules ? [ ] }:
         nixpkgs.lib.nixosSystem {
           inherit system;
           specialArgs = { inherit inputs; };
@@ -66,13 +66,26 @@
                 useGlobalPkgs = true;
                 useUserPackages = true;
                 backupFileExtension = "hm-bak";
-                users.qajus = import ./home/home.nix;
+                users.qajus = {
+                  imports = [
+                    ./home/home.nix
+                    homeModule
+                  ];
+                };
               };
             }
           ] ++ extraModules;
         };
 
-      frankSystem = mkHost ./hosts/frank [ ];
+      frankSystem = mkHost {
+        hostPath = ./hosts/frank;
+        homeModule = ./home/hosts/frank;
+      };
+
+      heinzSystem = mkHost {
+        hostPath = ./hosts/heinz;
+        homeModule = ./home/hosts/heinz;
+      };
 
       installerSystem = nixpkgs.lib.nixosSystem {
         inherit system;
@@ -86,6 +99,8 @@
       nixosConfigurations = {
         frank = frankSystem;
         Frank = frankSystem;
+        heinz = heinzSystem;
+        Heinz = heinzSystem;
         installer = installerSystem;
       };
 

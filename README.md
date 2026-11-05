@@ -9,9 +9,12 @@ modules/
   hardware/                      per-host toggles (laptop, fingerprint, secure-boot)
   disko/btrfs-luks-tmpfs.nix     LUKS2 + btrfs + tmpfs / layout
 hosts/
-  frank/                         Framework 13 host and disk config
+  frank/                         Framework 13 (AMD Ryzen 5 7640U) host and disk config
+  heinz/                         Desktop PC (AMD Ryzen 7 9700X + RTX 3060) host and disk config
 home/
-  home.nix                       user environment (Hyprland, Waybar, lf, Firefox, direnv)
+  home.nix                       shared user environment (Hyprland, Waybar, lf, Firefox, direnv)
+  modules/                       shared Home Manager modules (hyprdynamicmonitors.nix)
+  hosts/                         per-host monitor profiles & HDM configs (frank/, heinz/)
   files/                         dotfiles and scripts
 iso/
   default.nix                    minimal NixOS installer ISO with this repo bundled
@@ -114,7 +117,7 @@ After reboot, log in via ReGreet and enroll a fingerprint with `fprintd-enroll` 
 }
 ```
 
-2. Add `<name> = mkHost ./hosts/<name> [ ];` under `nixosConfigurations` in `flake.nix`.
+2. Add `<name> = mkHost { hostPath = ./hosts/<name>; homeModule = ./home/hosts/<name>; };` under `nixosConfigurations` in `flake.nix`.
 
 ## Rebuilding
 

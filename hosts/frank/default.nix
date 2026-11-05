@@ -14,6 +14,7 @@
     laptop.enable = true;
     fingerprint.enable = true;
     secureBoot.enable = true;
+    spacemouse.enable = true;
   };
 
   # Kernel 6.18.57+ autoloads tiny_power_button alongside button on PNP0C0C:00.

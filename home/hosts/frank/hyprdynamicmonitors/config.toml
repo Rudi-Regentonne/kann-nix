@@ -1,5 +1,6 @@
 [general]
 destination = "$HOME/.config/hypr/monitors.conf"
+post_apply_exec = "hyprctl reload"
 
 [power_events]
 
@@ -11,7 +12,7 @@ object_path = "/org/freedesktop/UPower/devices/line_power_ACAD"
 
 
 [profiles.Home]
-config_file = "/home/qajus/.config/hyprdynamicmonitors/hyprconfigs/Home.go.tmpl"
+config_file = "hyprconfigs/Home.go.tmpl"
 config_file_type = "template"
 [profiles.Home.conditions]
 
@@ -25,7 +26,7 @@ monitor_tag = "monitor1"
 
 
 [profiles.standalone]
-config_file = "/home/qajus/.config/hyprdynamicmonitors/hyprconfigs/standalone.go.tmpl"
+config_file = "hyprconfigs/standalone.go.tmpl"
 config_file_type = "template"
 [profiles.standalone.conditions]
 
@@ -35,7 +36,7 @@ monitor_tag = "monitor0"
 
 
 [profiles.DHBW-A266]
-config_file = "/home/qajus/.config/hyprdynamicmonitors/hyprconfigs/DHBW-A266.go.tmpl"
+config_file = "hyprconfigs/DHBW-A266.go.tmpl"
 config_file_type = "template"
 [profiles.DHBW-A266.conditions]
 
@@ -49,7 +50,7 @@ monitor_tag = "monitor1"
 
 
 [profiles.altrhein]
-config_file = "/home/qajus/.config/hyprdynamicmonitors/hyprconfigs/altrhein.go.tmpl"
+config_file = "hyprconfigs/altrhein.go.tmpl"
 config_file_type = "template"
 [profiles.altrhein.conditions]
 

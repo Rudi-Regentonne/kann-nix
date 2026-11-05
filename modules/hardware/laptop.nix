@@ -15,6 +15,7 @@ in
     hardware.bluetooth.powerOnBoot = true;
     services.blueman.enable = true;
 
+    services.upower.enable = true;
     services.power-profiles-daemon.enable = true;
     # The daemon starts in balanced, and its state file is on the tmpfs root.
     # Set the profile after the daemon is up. A manual change lasts until reboot.
