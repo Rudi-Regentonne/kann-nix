@@ -8,6 +8,7 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    revdiff.url = "github:umputun/revdiff";
 
     disko = {
       url = "github:nix-community/disko";
@@ -38,6 +39,7 @@
     , impermanence
     , lanzaboote
     , sops-nix
+    , revdiff
     , ...
     }@inputs:
     let
@@ -66,6 +68,7 @@
                 useGlobalPkgs = true;
                 useUserPackages = true;
                 backupFileExtension = "hm-bak";
+                extraSpecialArgs = { inherit revdiff; };
                 users.qajus = {
                   imports = [
                     ./home/home.nix

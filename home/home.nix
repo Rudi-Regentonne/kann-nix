@@ -1,6 +1,6 @@
 # home/home.nix -- user environment for qajus
 
-{ pkgs, config, ... }:
+{ pkgs, config, revdiff, ... }:
 
 let
   files = ./files;
@@ -260,6 +260,8 @@ in
     solaar
     opencode
     gimp
+    threema-desktop
+    revdiff.packages.${pkgs.stdenv.hostPlatform.system}.default
 
     # lf preview / cleaner
     p7zip
