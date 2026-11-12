@@ -220,6 +220,13 @@ hl.window_rule({
 })
 
 hl.window_rule({
+    name  = "share-picker-float",
+    match = { class = "^(hyprland-share-picker)$" },
+    float = true,
+    pin   = true,
+})
+
+hl.window_rule({
     name     = "fix-xwayland-drags",
     match    = {
         class      = "^$",

@@ -18,6 +18,11 @@
       "flakes"
     ];
     auto-optimise-store = true;
+    # HTTP/2 to Fastly (cache.nixos.org) often stalls at tens of kbit/s
+    # even when IPv4 curl over HTTP/1.1 is fine.
+    http2 = false;
+    connect-timeout = 5;
+    stalled-download-timeout = 20;
     trusted-users = [
       "root"
       "qajus"

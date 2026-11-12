@@ -31,16 +31,17 @@
   };
 
   outputs =
-    { self
-    , nixpkgs
-    , home-manager
-    , disko
-    , nixos-hardware
-    , impermanence
-    , lanzaboote
-    , sops-nix
-    , revdiff
-    , ...
+    {
+      self,
+      nixpkgs,
+      home-manager,
+      disko,
+      nixos-hardware,
+      impermanence,
+      lanzaboote,
+      sops-nix,
+      revdiff,
+      ...
     }@inputs:
     let
       system = "x86_64-linux";
@@ -49,7 +50,12 @@
         config.allowUnfree = true;
       };
 
-      mkHost = { hostPath, homeModule, extraModules ? [ ] }:
+      mkHost =
+        {
+          hostPath,
+          homeModule,
+          extraModules ? [ ],
+        }:
         nixpkgs.lib.nixosSystem {
           inherit system;
           specialArgs = { inherit inputs; };
@@ -68,7 +74,10 @@
                 useGlobalPkgs = true;
                 useUserPackages = true;
                 backupFileExtension = "hm-bak";
-                extraSpecialArgs = { inherit revdiff; };
+                extraSpecialArgs = {
+                  inherit revdiff;
+                  rustdeskPublicKeyFile = "/run/secrets/rustdesk-pub";
+                };
                 users.qajus = {
                   imports = [
                     ./home/home.nix
@@ -77,7 +86,8 @@
                 };
               };
             }
-          ] ++ extraModules;
+          ]
+          ++ extraModules;
         };
 
       frankSystem = mkHost {

@@ -12,7 +12,7 @@
     fsType = "tmpfs";
     neededForBoot = false;
     options = [
-      "size=4G"
+      "size=8G"
       "mode=0700"
       "uid=1000"
       "gid=100"

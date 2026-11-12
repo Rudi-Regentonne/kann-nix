@@ -8,5 +8,6 @@
     ./fingerprint.nix
     ./secure-boot.nix
     ./spacemouse.nix
+    ./bob3.nix
   ];
 }

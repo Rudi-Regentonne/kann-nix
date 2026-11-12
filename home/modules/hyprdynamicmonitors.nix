@@ -1,6 +1,11 @@
 # Reusable Home Manager module for HyprDynamicMonitors + Hyprland 0.57 Lua integration.
 
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 let
   cfg = config.myHome.hyprdynamicmonitors;

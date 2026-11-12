@@ -6,7 +6,12 @@
 # - Putting the BIOS Secure Boot into "Setup Mode" will automatically enroll
 #   the keys (including Microsoft keys for fwupd) on the next boot and reboot.
 
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 let
   cfg = config.mySystem.hardware.secureBoot;

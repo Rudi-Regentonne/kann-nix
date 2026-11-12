@@ -51,8 +51,14 @@
       greeting = "";
       clock = true;
       commands = {
-        reboot = [ "systemctl" "reboot" ];
-        poweroff = [ "systemctl" "poweroff" ];
+        reboot = [
+          "systemctl"
+          "reboot"
+        ];
+        poweroff = [
+          "systemctl"
+          "poweroff"
+        ];
       };
     };
     extraCss = ''
@@ -85,6 +91,17 @@
   xdg.portal = {
     enable = true;
     extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
+    # Electron (Discord/Vesktop) often ignores hyprland-portals.conf and uses
+    # `common`. Without this, gtk can win lexicographically and ScreenCast is empty.
+    config.common = {
+      default = [
+        "hyprland"
+        "gtk"
+      ];
+      "org.freedesktop.impl.portal.FileChooser" = [ "gtk" ];
+      "org.freedesktop.impl.portal.ScreenCast" = [ "hyprland" ];
+      "org.freedesktop.impl.portal.Screenshot" = [ "hyprland" ];
+    };
   };
 
   services.gnome.gnome-keyring.enable = true;
@@ -114,6 +131,7 @@
     UWSM_SILENT_START = "1";
     NIXOS_OZONE_WL = "1";
     MOZ_ENABLE_WAYLAND = "1";
+    ELECTRON_OZONE_PLATFORM_HINT = "auto";
   };
 
   # Needed in system PATH so systemd user services like hypridle.service (and hyprlock) can find them.

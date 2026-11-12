@@ -11,6 +11,10 @@
     defaultSopsFormat = "yaml";
     age.keyFile = "/persist/sops/age/keys.txt";
     secrets.qajus-password.neededForUsers = true;
+    secrets.rustdesk-pub = {
+      owner = "qajus";
+      mode = "0400";
+    };
   };
 
   # mutableUsers is off because / is tmpfs. `passwd` would vanish on reboot.

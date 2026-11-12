@@ -7,14 +7,21 @@
 # Boot it on any target machine and run:
 #   sudo install-system
 
-{ inputs, pkgs, lib, modulesPath, ... }:
+{
+  inputs,
+  pkgs,
+  lib,
+  modulesPath,
+  ...
+}:
 
 let
   installSystemPkg = pkgs.writeShellApplication {
     name = "install-system";
     runtimeInputs = [
       inputs.disko.packages.${pkgs.stdenv.hostPlatform.system}.disko
-    ] ++ (with pkgs; [
+    ]
+    ++ (with pkgs; [
       age
       age-plugin-yubikey
       coreutils
@@ -82,7 +89,8 @@ in
   environment.systemPackages = [
     installSystemPkg
     inputs.disko.packages.${pkgs.stdenv.hostPlatform.system}.disko
-  ] ++ (with pkgs; [
+  ]
+  ++ (with pkgs; [
     age
     age-plugin-yubikey
     cryptsetup

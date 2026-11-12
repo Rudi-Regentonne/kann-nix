@@ -1,6 +1,6 @@
 # home/home.nix -- user environment for qajus
 
-{ pkgs, config, revdiff, ... }:
+{ pkgs, config, revdiff, rustdeskPublicKeyFile, ... }:
 
 let
   files = ./files;
@@ -8,11 +8,19 @@ in
 {
   imports = [
     ./modules/hyprdynamicmonitors.nix
+    ./modules/rustdesk.nix
+    ./ssh.nix
   ];
 
   home.username = "qajus";
   home.homeDirectory = "/home/qajus";
   home.stateVersion = "25.11";
+
+  myHome.rustdesk = {
+    enable = true;
+    server = "rustdesk.rudiregentonne.de";
+    publicKeyFile = rustdeskPublicKeyFile;
+  };
 
   programs.home-manager.enable = true;
 
@@ -53,11 +61,10 @@ in
       mdcat = "mdcat --paginate";
       grep = "grep --color=auto";
       ssh = "kitten ssh";
-      vpn = "sudo vpnc /etc/vpnc/fritz.conf";
       vim = "nvim";
       hdm = "hyprdynamicmonitors tui";
       zed = "zeditor";
-      sys-switch = "sudo nixos-rebuild switch --flake ~/Frank && systemctl --user restart elephant.service walker.service";
+      sys-switch = "cd ~/Frank/ && git add -A && sudo nixos-rebuild switch --flake ~/Frank && systemctl --user restart elephant.service walker.service";
       sys-update = "nix flake update --flake ~/Frank && sudo nixos-rebuild switch --flake ~/Frank && systemctl --user restart elephant.service walker.service";
     };
     initContent = ''
@@ -95,7 +102,6 @@ in
       mdcat = "mdcat --paginate";
       grep = "grep --color=auto";
       ssh = "kitten ssh";
-      vpn = "sudo vpnc /etc/vpnc/fritz.conf";
       vim = "nvim";
       hdm = "hyprdynamicmonitors tui";
       zed = "zeditor";
@@ -195,6 +201,7 @@ in
   home.sessionVariables = {
     MOZ_ENABLE_WAYLAND = "1";
     NIXOS_OZONE_WL = "1";
+    ELECTRON_OZONE_PLATFORM_HINT = "auto";
     GTK_THEME = "Adwaita-dark";
     HYPRSHOT_DIR = "${config.home.homeDirectory}/Media/Screenshots";
   };
@@ -260,8 +267,11 @@ in
     solaar
     opencode
     gimp
+    davfs2
     threema-desktop
     revdiff.packages.${pkgs.stdenv.hostPlatform.system}.default
+    mpv
+    gnupg
 
     # lf preview / cleaner
     p7zip
@@ -294,7 +304,6 @@ in
     uv
     pipx
     go
-    zig
     dotnet-sdk
     neovim
     gcc
@@ -312,7 +321,6 @@ in
     orca-slicer
     podman-compose
     qjackctl
-    rustdesk-flutter
     scrcpy
     signal-desktop
     sl
@@ -326,9 +334,8 @@ in
     bitwarden-cli
     chromium
     vscode
-    (discord.override {
-      commandLineArgs = "--enable-features=VaapiVideoDecoder,VaapiVideoEncoder,VaapiIgnoreDriverChecks";
-    })
+    discord
+    vesktop
     gram
     heroic
     inkscape
@@ -352,6 +359,7 @@ in
     "lf/icons".source = "${files}/lf/icons";
 
     "hypr/hyprland.lua".source = "${files}/hypr/hyprland.lua";
+    "hypr/xdph.conf".source = "${files}/hypr/xdph.conf";
     "hypr/parse_monitor.lua".source = "${files}/hypr/parse_monitor.lua";
     "hypr/hypridle.conf".source = "${files}/hypr/hypridle.conf";
     "hypr/hyprlock.conf".source = "${files}/hypr/hyprlock.conf";
@@ -399,6 +407,10 @@ in
 
     "nvim" = {
       source = "${files}/nvim";
+      recursive = true;
+    };
+    "containers" = {
+      source = "${files}/podman";
       recursive = true;
     };
   };

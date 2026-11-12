@@ -14,6 +14,7 @@
     fingerprint.enable = false;
     secureBoot.enable = true;
     spacemouse.enable = true;
+    bob3.enable = false;
   };
 
   # ---------------------------------------------------------------- CPU (AMD 9700X)

@@ -1,6 +1,11 @@
 # Laptop-specific hardware, power management, Bluetooth, and lid handling.
 
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 let
   cfg = config.mySystem.hardware.laptop;
