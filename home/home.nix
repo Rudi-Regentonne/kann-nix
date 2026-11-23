@@ -4,12 +4,77 @@
 
 let
   files = ./files;
+
+  themeCmd = pkgs.writeShellApplication {
+    name = "theme";
+    runtimeInputs = [ pkgs.dconf pkgs.kitty ];
+    text = ''
+      apply_kitty() {
+        local conf="$HOME/.config/kitty/$1"
+        ln -sfn "$conf" "$HOME/.config/kitty/current-theme.conf"
+        local sock
+        for sock in /tmp/kitty-*; do
+          [[ -S "$sock" ]] && kitten @ --to "unix:$sock" set-colors --all --configured "$conf" 2>/dev/null || true
+        done
+      }
+
+      set_dark() {
+        dconf write /org/gnome/desktop/interface/color-scheme "'prefer-dark'"
+        dconf write /org/gnome/desktop/interface/gtk-theme "'Adwaita-dark'"
+        apply_kitty dark-theme.conf
+        echo "dark"
+      }
+
+      set_light() {
+        dconf write /org/gnome/desktop/interface/color-scheme "'prefer-light'"
+        dconf write /org/gnome/desktop/interface/gtk-theme "'Adwaita'"
+        apply_kitty light-theme.conf
+        echo "light"
+      }
+
+      current() {
+        local val
+        val="$(dconf read /org/gnome/desktop/interface/color-scheme 2>/dev/null || echo "'prefer-dark'")"
+        if [[ "$val" == "'prefer-light'" ]]; then
+          echo "light"
+        else
+          echo "dark"
+        fi
+      }
+
+      case "''${1:-toggle}" in
+        dark) set_dark ;;
+        light) set_light ;;
+        status) current ;;
+        toggle)
+          if [[ "$(current)" == "dark" ]]; then
+            set_light
+          else
+            set_dark
+          fi
+          ;;
+        *)
+          echo "usage: theme [dark|light|toggle|status]" >&2
+          exit 1
+          ;;
+      esac
+    '';
+  };
+
+  darkCmd = pkgs.writeShellScriptBin "dark" ''
+    exec ${themeCmd}/bin/theme dark
+  '';
+
+  lightCmd = pkgs.writeShellScriptBin "light" ''
+    exec ${themeCmd}/bin/theme light
+  '';
 in
 {
   imports = [
     ./modules/hyprdynamicmonitors.nix
     ./modules/rustdesk.nix
     ./ssh.nix
+    ./modules/antigravity.nix
   ];
 
   home.username = "qajus";
@@ -64,7 +129,7 @@ in
       vim = "nvim";
       hdm = "hyprdynamicmonitors tui";
       zed = "zeditor";
-      sys-switch = "cd ~/Frank/ && git add -A && sudo nixos-rebuild switch --flake ~/Frank && systemctl --user restart elephant.service walker.service";
+      rebuild = "cd ~/Frank/ && git add -A && ${pkgs.nh}/bin/nh os switch   ~/Frank && systemctl --user restart elephant.service walker.service";
       sys-update = "nix flake update --flake ~/Frank && sudo nixos-rebuild switch --flake ~/Frank && systemctl --user restart elephant.service walker.service";
     };
     initContent = ''
@@ -154,13 +219,23 @@ in
       name = "Caskaydia Cove Nerd Font";
       size = 12;
     };
-    themeFile = "Catppuccin-Mocha";
     settings = {
       background_opacity = "0.9";
       bold_font = "auto";
       italic_font = "auto";
       bold_italic_font = "auto";
+      allow_remote_control = "socket-only";
+      listen_on = "unix:/tmp/kitty";
     };
+    keybindings = {
+      "ctrl+plus" = "change_font_size all +2.0";
+      "ctrl+kp_add" = "change_font_size all +2.0";
+      "ctrl+minus" = "change_font_size all -2.0";
+      "ctrl+kp_subtract" = "change_font_size all -2.0";
+      "ctrl+0" = "change_font_size all 0";
+      "ctrl+kp_0" = "change_font_size all 0";
+    };
+    extraConfig = "include current-theme.conf";
   };
   services.swaync.enable = true;
 
@@ -202,7 +277,6 @@ in
     MOZ_ENABLE_WAYLAND = "1";
     NIXOS_OZONE_WL = "1";
     ELECTRON_OZONE_PLATFORM_HINT = "auto";
-    GTK_THEME = "Adwaita-dark";
     HYPRSHOT_DIR = "${config.home.homeDirectory}/Media/Screenshots";
   };
 
@@ -211,13 +285,15 @@ in
     "d ${config.home.homeDirectory}/.cache/lf 0700 qajus users -"
     "d ${config.home.homeDirectory}/.config/discord/discord_asset_cache/openh264 0700 qajus users -"
     "L+ ${config.home.homeDirectory}/.config/discord/discord_asset_cache/openh264/libopenh264-2.5.1-linux64.7.so - - - - ${pkgs.openh264}/lib/libopenh264.so.7"
+    "L+ ${config.home.homeDirectory}/.config/kitty/current-theme.conf - - - - ${config.home.homeDirectory}/.config/kitty/dark-theme.conf"
   ];
 
   xdg.configFile."uwsm/env".source =
     "${config.home.sessionVariablesPackage}/etc/profile.d/hm-session-vars.sh";
 
-  # lf is installed as a package. The module would also write lfrc and collide
-  # with the files below.
+  programs.nix-index.enable = true;
+  programs.nix-index-database.comma.enable = true;
+
   home.packages = with pkgs; [
     config.programs.home-manager.package
     devenv
@@ -272,6 +348,10 @@ in
     revdiff.packages.${pkgs.stdenv.hostPlatform.system}.default
     mpv
     gnupg
+    themeCmd
+    darkCmd
+    lightCmd
+    antigravity-cli
 
     # lf preview / cleaner
     p7zip
@@ -334,7 +414,9 @@ in
     bitwarden-cli
     chromium
     vscode
-    discord
+    (discord.override {
+      commandLineArgs = "--disable-features=VaapiVideoDecoder";
+    })
     vesktop
     gram
     heroic
@@ -384,7 +466,14 @@ in
       source = "${files}/waybar/icon.sh";
       executable = true;
     };
+    "waybar/workspaces.sh" = {
+      source = "${files}/waybar/workspaces.sh";
+      executable = true;
+    };
     "waybar/blank.png".source = "${files}/waybar/blank.png";
+
+    "kitty/dark-theme.conf".source = "${pkgs.kitty-themes}/share/kitty-themes/themes/Catppuccin-Mocha.conf";
+    "kitty/light-theme.conf".source = "${pkgs.kitty-themes}/share/kitty-themes/themes/Catppuccin-Latte.conf";
 
     "walker/config.toml".source = "${files}/walker/config.toml";
 

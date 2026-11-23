@@ -9,5 +9,6 @@
     ./secure-boot.nix
     ./spacemouse.nix
     ./bob3.nix
+    ./ch343.nix
   ];
 }

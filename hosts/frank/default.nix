@@ -5,6 +5,8 @@
 {
   imports = [
     inputs.nixos-hardware.nixosModules.framework-13-7040-amd
+    ../../modules/network/fritz-vpn.nix
+    ../../modules/network/dhbw-vpn.nix
     ./disk.nix
   ];
 
@@ -33,12 +35,16 @@
     configFile = config.sops.templates."wg-quick-frank.conf".path;
   };
 
+  services.fritz-vpn.enable = true;
+  services.dhbw-vpn.enable = true;
+
   mySystem.hardware = {
     laptop.enable = true;
     fingerprint.enable = true;
     secureBoot.enable = true;
     spacemouse.enable = true;
     bob3.enable = true;
+    ch343.enable = true;
   };
 
   # Kernel 6.18.57+ autoloads tiny_power_button alongside button on PNP0C0C:00.

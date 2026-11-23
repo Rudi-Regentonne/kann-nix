@@ -28,6 +28,11 @@
       url = "github:nix-community/lanzaboote";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    nix-index-database = {
+      url = "github:nix-community/nix-index-database";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -41,6 +46,7 @@
       lanzaboote,
       sops-nix,
       revdiff,
+      nix-index-database,
       ...
     }@inputs:
     let
@@ -80,6 +86,7 @@
                 };
                 users.qajus = {
                   imports = [
+                    nix-index-database.homeModules.default
                     ./home/home.nix
                     homeModule
                   ];
