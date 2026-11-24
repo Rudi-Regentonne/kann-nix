@@ -294,6 +294,16 @@ in
   programs.nix-index.enable = true;
   programs.nix-index-database.comma.enable = true;
 
+  programs.pay-respects = {
+    enable = true;
+    enableZshIntegration = true;
+    enableBashIntegration = true;
+    options = [
+      "--alias"
+      "fuck"
+    ];
+  };
+
   home.packages = with pkgs; [
     config.programs.home-manager.package
     devenv
@@ -414,9 +424,7 @@ in
     bitwarden-cli
     chromium
     vscode
-    (discord.override {
-      commandLineArgs = "--disable-features=VaapiVideoDecoder";
-    })
+    discord
     vesktop
     gram
     heroic
