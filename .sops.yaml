@@ -1,6 +1,7 @@
 keys:
   - &user age1a54deu3flkxg98mcr99p9h5u65d5gvg7kudfqq4h7w2g8eclupjsuzvvtu
   - &laptop age1pmwgapux4n83gy99mh2jgd3ept8yetfzsa84c39x8mcputy0sqdsg99dcs
+  - &heinz age16l68cvawr6jg8vw9s4eer96fzp9dm20dpqrzl2m8mq0638ps7sks7mxtpz
 
 creation_rules:
   - path_regex: secrets/.*\.yaml$
@@ -8,3 +9,4 @@ creation_rules:
       - age:
           - *user
           - *laptop
+          - *heinz

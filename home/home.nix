@@ -68,6 +68,32 @@ let
   lightCmd = pkgs.writeShellScriptBin "light" ''
     exec ${themeCmd}/bin/theme light
   '';
+
+  wakeHeinzCmd = pkgs.writeShellApplication {
+    name = "wake-heinz";
+    runtimeInputs = [
+      pkgs.iproute2
+      pkgs.gnugrep
+      pkgs.openssh
+      pkgs.systemd
+    ];
+    text = ''
+      in_home_network() {
+        ip -4 -o addr show | grep -qE 'inet 192\.168\.10\.'
+      }
+
+      vpn_connected() {
+        systemctl is-active --quiet wg-quick-frank || ip link show dev frank >/dev/null 2>&1
+      }
+
+      if ! in_home_network && ! vpn_connected; then
+        echo "Not Connected to Homenetwork" >&2
+        exit 1
+      fi
+
+      exec ssh renate "wakeonlan -i 192.168.10.255 10:7c:61:4b:69:db"
+    '';
+  };
 in
 {
   imports = [
@@ -350,6 +376,7 @@ in
     kdePackages.qtwayland
     socat
     pavucontrol
+    qpwgraph
     solaar
     opencode
     gimp
@@ -361,6 +388,7 @@ in
     themeCmd
     darkCmd
     lightCmd
+    wakeHeinzCmd
     antigravity-cli
 
     # lf preview / cleaner
@@ -389,6 +417,7 @@ in
     rustc
     clippy
     rust-analyzer
+    rsync
     bun
     python3
     uv
@@ -410,7 +439,6 @@ in
     openconnect
     orca-slicer
     podman-compose
-    qjackctl
     scrcpy
     signal-desktop
     sl

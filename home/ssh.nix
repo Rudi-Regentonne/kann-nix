@@ -24,6 +24,11 @@
         hostname = "192.168.10.16";
         user = "qajus";
       };
+
+      "heinz" = {
+        hostname = "heinz.home";
+        user = "qajus";
+      };
     };
   };
 

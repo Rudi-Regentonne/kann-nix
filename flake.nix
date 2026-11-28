@@ -9,6 +9,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     revdiff.url = "github:umputun/revdiff";
+    cargo-anywhere.url = "path:/home/qajus/code/cargo-anywhere";
 
     disko = {
       url = "github:nix-community/disko";
@@ -46,6 +47,7 @@
       lanzaboote,
       sops-nix,
       revdiff,
+      cargo-anywhere,
       nix-index-database,
       ...
     }@inputs:
@@ -81,7 +83,7 @@
                 useUserPackages = true;
                 backupFileExtension = "hm-bak";
                 extraSpecialArgs = {
-                  inherit revdiff;
+                  inherit revdiff cargo-anywhere;
                   rustdeskPublicKeyFile = "/run/secrets/rustdesk-pub";
                 };
                 users.qajus = {
@@ -139,6 +141,9 @@
           sbctl
           sops
           yubikey-manager
+          (writeShellScriptBin "deploy-heinz" ''
+            cd ~/Frank && git add -A && exec nixos-rebuild switch --flake ~/Frank#Heinz --target-host heinz --sudo --ask-elevate-password "$@"
+          '')
         ];
       };
 

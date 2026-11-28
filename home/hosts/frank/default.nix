@@ -1,8 +1,9 @@
 # Framework 13 ("Frank") Home Manager host configuration.
 
-{ lib, ... }:
+{ lib, pkgs, cargo-anywhere, ... }:
 
 let
+
   vpn = ''
     vpn() {
       local svc
@@ -87,6 +88,16 @@ in
     hostDir = "/home/qajus/Frank/home/hosts/frank";
     disablePowerEvents = false;
   };
+
+  home.packages = [ cargo-anywhere.packages.${pkgs.stdenv.hostPlatform.system}.default ];
+
+  programs.zsh.shellAliases.cr = "cargo anywhere";
+
+  xdg.configFile."cargo-anywhere/config.toml".text = ''
+    host = "heinz"
+    env = "auto"
+    target_cpu = "auto"
+  '';
 
   programs.zsh.initContent = lib.mkAfter vpn;
   programs.bash.initExtra = lib.mkAfter vpn;

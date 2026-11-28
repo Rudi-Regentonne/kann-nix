@@ -45,6 +45,7 @@
     spacemouse.enable = true;
     bob3.enable = true;
     ch343.enable = true;
+    proAudio.enable = true;
   };
 
   # Kernel 6.18.57+ autoloads tiny_power_button alongside button on PNP0C0C:00.

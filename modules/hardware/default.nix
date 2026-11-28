@@ -10,5 +10,6 @@
     ./spacemouse.nix
     ./bob3.nix
     ./ch343.nix
+    ./pro-audio.nix
   ];
 }
