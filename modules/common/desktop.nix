@@ -1,6 +1,6 @@
 # Desktop environment (Hyprland + ReGreet), audio (PipeWire), keyboard, and fonts.
 
-{ pkgs, ... }:
+{ pkgs, lib, ... }:
 
 {
   # ---------------------------------------------------------------- audio
@@ -88,6 +88,37 @@
   services.xserver.xkb.variant = "neo_qwertz";
   console.useXkbConfig = true;
 
+  # Tap CapsLock -> Escape; hold CapsLock -> CapsLock (Neo Mod3).
+  # Tap Tab -> Tab; hold Tab -> Left Ctrl.
+  services.kanata = {
+    enable = true;
+    keyboards.default = {
+      extraDefCfg = "process-unmapped-keys yes";
+      config = ''
+        (defsrc
+          caps
+          tab
+        )
+
+        (defalias
+          esc_caps (tap-hold-press 200 200 esc caps)
+          tab_ctrl (tap-hold-press 200 200 tab lctrl)
+        )
+
+        (deflayer base
+          @esc_caps
+          @tab_ctrl
+        )
+      '';
+    };
+  };
+  # Run as root (still sandboxed by DeviceAllow/PrivateNetwork/ProtectHome) because
+  # /dev/uinput has group::--- ACLs on live switch until udev re-triggers.
+  systemd.services.kanata-default.serviceConfig = {
+    DynamicUser = lib.mkForce false;
+    PrivateUsers = lib.mkForce false;
+  };
+
   xdg.portal = {
     enable = true;
     extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
@@ -102,6 +133,13 @@
       "org.freedesktop.impl.portal.ScreenCast" = [ "hyprland" ];
       "org.freedesktop.impl.portal.Screenshot" = [ "hyprland" ];
     };
+  };
+
+  # Restart xdg-desktop-portal-hyprland whenever pipewire restarts (e.g. on switch)
+  # so it doesn't hold a stale PipeWire connection and time out on ScreenCast.
+  systemd.user.services.xdg-desktop-portal-hyprland = {
+    partOf = [ "pipewire.service" ];
+    after = [ "pipewire.service" ];
   };
 
   services.gnome.gnome-keyring.enable = true;

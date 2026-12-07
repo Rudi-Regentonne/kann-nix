@@ -26,7 +26,7 @@ in
     # Set the profile after the daemon is up. A manual change lasts until reboot.
     systemd.services.default-power-saver = {
       description = "Set the power profile to power-saver";
-      wantedBy = [ "multi-user.target" ];
+      wantedBy = [ "power-profiles-daemon.service" ];
       after = [ "power-profiles-daemon.service" ];
       requires = [ "power-profiles-daemon.service" ];
       serviceConfig = {
