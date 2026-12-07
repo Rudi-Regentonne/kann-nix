@@ -173,7 +173,27 @@ local mainMod = "SUPER"
 hl.bind(mainMod .. " + return", hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + C",      hl.dsp.window.close())
 hl.bind(mainMod .. " + E",      hl.dsp.exec_cmd(fileManager))
-hl.bind(mainMod .. " + V",      hl.dsp.window.float({ action = "toggle" }))
+hl.bind(mainMod .. " + V", function()
+    local win = hl.get_active_window()
+    if win and win.pinned then
+        hl.dispatch(hl.dsp.window.pin())
+    end
+    hl.dispatch(hl.dsp.window.float({ action = "toggle" }))
+end)
+hl.bind(mainMod .. " + P", function()
+    local win = hl.get_active_window()
+    if not win then
+        return
+    end
+    if win.pinned then
+        hl.dispatch(hl.dsp.window.pin())
+        return
+    end
+    if not win.floating then
+        hl.dispatch(hl.dsp.window.float({ action = "toggle" }))
+    end
+    hl.dispatch(hl.dsp.window.pin())
+end)
 hl.bind(mainMod .. " + space",  hl.dsp.exec_cmd(menu))
 
 hl.bind("PRINT",         hl.dsp.exec_cmd("hyprshot -m window -o $HOME/Media/Screenshots"))
@@ -195,9 +215,11 @@ for i = 1, 10 do
     hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }))
 end
 
--- Special workspace (scratchpad)
+-- Special workspaces (scratchpads)
 hl.bind(mainMod .. " + S",         hl.dsp.workspace.toggle_special("magic"))
 hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }))
+hl.bind(mainMod .. " + D",         hl.dsp.workspace.toggle_special("magic2"))
+hl.bind(mainMod .. " + SHIFT + D", hl.dsp.window.move({ workspace = "special:magic2" }))
 
 -- Scroll through existing workspaces with mainMod + scroll
 hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))

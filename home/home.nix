@@ -5,6 +5,36 @@
 let
   files = ./files;
 
+  shellAliases = {
+    ls = "ls --color=auto";
+    pws = "powerprofilesctl set power-saver";
+    pwb = "powerprofilesctl set balanced";
+    pwp = "powerprofilesctl set performance";
+    pw = "powerprofilesctl";
+    mdcat = "mdcat --paginate";
+    grep = "grep --color=auto";
+    ssh = "kitten ssh";
+    vim = "nvim";
+    hdm = "hyprdynamicmonitors tui";
+    zed = "zeditor";
+    rebuild = "cd ~/Frank/ && git add -A && ${pkgs.nh}/bin/nh os switch ~/Frank && systemctl --user restart elephant.service walker.service";
+    sys-update = "${pkgs.nh}/bin/nh os switch --update ~/Frank && systemctl --user restart elephant.service walker.service";
+  };
+
+  commonShellInit = ''
+    [[ -f "$HOME/.cargo/env" ]] && . "$HOME/.cargo/env"
+
+    export EDITOR="nvim"
+    export DIRENV_LOG_FORMAT=""
+
+    if [[ -f "$HOME/.Garmin/ConnectIQ/current-sdk.cfg" ]]; then
+      export PATH="$PATH:$(cat "$HOME/.Garmin/ConnectIQ/current-sdk.cfg")/bin"
+    fi
+    if command -v go >/dev/null 2>&1; then
+      export PATH="$PATH:$(go env GOPATH 2>/dev/null)/bin"
+    fi
+  '';
+
   themeCmd = pkgs.writeShellApplication {
     name = "theme";
     runtimeInputs = [ pkgs.dconf pkgs.kitty ];
@@ -143,38 +173,9 @@ in
 
   programs.zsh = {
     enable = true;
-    shellAliases = {
-      ls = "ls --color=auto";
-      pws = "powerprofilesctl set power-saver";
-      pwb = "powerprofilesctl set balanced";
-      pwp = "powerprofilesctl set performance";
-      pw = "powerprofilesctl";
-      mdcat = "mdcat --paginate";
-      grep = "grep --color=auto";
-      ssh = "kitten ssh";
-      vim = "nvim";
-      hdm = "hyprdynamicmonitors tui";
-      zed = "zeditor";
-      rebuild = "cd ~/Frank/ && git add -A && ${pkgs.nh}/bin/nh os switch   ~/Frank && systemctl --user restart elephant.service walker.service";
-      sys-update = "${pkgs.nh}/bin/nh os switch --update ~/Frank && systemctl --user restart elephant.service walker.service";
-    };
+    inherit shellAliases;
     initContent = ''
-      lfcd() {
-        cd "$(command lf -print-last-dir "$@")"
-      }
-
-      [[ -f "$HOME/.cargo/env" ]] && . "$HOME/.cargo/env"
-
-      export EDITOR="nvim"
-      export DIRENV_LOG_FORMAT=""
-
-      if [[ -f "$HOME/.Garmin/ConnectIQ/current-sdk.cfg" ]]; then
-        export PATH="$PATH:$(cat "$HOME/.Garmin/ConnectIQ/current-sdk.cfg")/bin"
-      fi
-      if command -v go >/dev/null 2>&1; then
-        export PATH="$PATH:$(go env GOPATH 2>/dev/null)/bin"
-      fi
-
+      ${commonShellInit}
       eval "$(zoxide init zsh)"
       eval "$(fzf --zsh)"
 
@@ -188,34 +189,9 @@ in
 
   programs.bash = {
     enable = true;
-    shellAliases = {
-      ls = "ls --color=auto";
-      mdcat = "mdcat --paginate";
-      grep = "grep --color=auto";
-      ssh = "kitten ssh";
-      vim = "nvim";
-      hdm = "hyprdynamicmonitors tui";
-      zed = "zeditor";
-      sys-switch = "sudo nixos-rebuild switch --flake ~/Frank && systemctl --user restart elephant.service walker.service";
-      sys-update = "${pkgs.nh}/bin/nh os switch --update ~/Frank && systemctl --user restart elephant.service walker.service";
-    };
+    inherit shellAliases;
     initExtra = ''
-      lfcd() {
-        cd "$(command lf -print-last-dir "$@")"
-      }
-
-      [[ -f "$HOME/.cargo/env" ]] && . "$HOME/.cargo/env"
-
-      export EDITOR="nvim"
-      export DIRENV_LOG_FORMAT=""
-
-      if [[ -f "$HOME/.Garmin/ConnectIQ/current-sdk.cfg" ]]; then
-        export PATH="$PATH:$(cat "$HOME/.Garmin/ConnectIQ/current-sdk.cfg")/bin"
-      fi
-      if command -v go >/dev/null 2>&1; then
-        export PATH="$PATH:$(go env GOPATH 2>/dev/null)/bin"
-      fi
-
+      ${commonShellInit}
       if [[ -t 1 ]] && command -v fortune >/dev/null 2>&1 && command -v cowsay >/dev/null 2>&1; then
         fortune -s | cowsay -f stegosaurus
       fi
@@ -405,6 +381,51 @@ in
     ];
   };
 
+  programs.yazi = {
+    enable = true;
+    shellWrapperName = "y";
+    enableZshIntegration = true;
+    enableBashIntegration = true;
+    extraPackages = [ pkgs.ouch ];
+    plugins.ouch = {
+      package = pkgs.yaziPlugins.ouch;
+    };
+    settings = {
+      mgr = {
+        sort_by = "mtime";
+        sort_reverse = true;
+        sort_dir_first = false;
+      };
+      plugin.prepend_previewers = [
+        { mime = "application/*zip"; run = "ouch"; }
+        { mime = "application/x-tar"; run = "ouch"; }
+        { mime = "application/x-bzip2"; run = "ouch"; }
+        { mime = "application/x-7z-compressed"; run = "ouch"; }
+        { mime = "application/x-rar"; run = "ouch"; }
+        { mime = "application/x-xz"; run = "ouch"; }
+        { mime = "application/gzip"; run = "ouch"; }
+      ];
+      opener.markdown = [
+        { run = ''mdcat --paginate "$@"''; block = true; desc = "Read markdown (mdcat)"; }
+      ];
+      open.prepend_rules = [
+        { url = "*.md"; use = "markdown"; }
+        { url = "*.markdown"; use = "markdown"; }
+      ];
+    };
+    keymap.mgr.prepend_keymap = [
+      { on = [ "e" ]; run = ''shell --block -- $EDITOR "$@"''; desc = "Edit in $EDITOR"; }
+      { on = [ "y" "y" ]; run = "yank"; desc = "Yank (copy) selected files"; }
+      { on = [ "y" "p" ]; run = ''shell -- printf '%s' "$0" | wl-copy''; desc = "Copy full path"; }
+      { on = [ "y" "n" ]; run = ''shell -- printf '%s' "$(basename "$0")" | wl-copy''; desc = "Copy filename"; }
+      { on = [ "y" "d" ]; run = ''shell -- printf '%s' "$(dirname "$0")" | wl-copy''; desc = "Copy dirname"; }
+      { on = [ "x" "x" ]; run = ''shell --confirm -- ouch decompress -y "$@"''; desc = "Extract archive here"; }
+      { on = [ "x" "n" ]; run = ''shell --confirm -- sh -c 'for f in "$@"; do d="''${f%.*}"; d="''${d%.tar}"; mkdir -p "$d" && ouch decompress -y -d "$d" "$f"; done' _ "$@"''; desc = "Extract archive to dir"; }
+      { on = [ "x" "z" ]; run = ''shell --confirm -- sh -c 'ouch compress "$@" "$(basename "$PWD").zip"' _ "$@"''; desc = "Compress to zip"; }
+      { on = [ "x" "t" ]; run = ''shell --confirm -- sh -c 'ouch compress "$@" "$(basename "$PWD").tar.gz"' _ "$@"''; desc = "Compress to tar.gz"; }
+    ];
+  };
+
   programs.mpv = {
     enable = true;
     config = {
@@ -419,7 +440,6 @@ in
     elephant
     networkmanager_dmenu
     libqalculate
-    lf
     fd
     ripgrep
     bat
@@ -465,6 +485,7 @@ in
     gimp
     davfs2
     threema-desktop
+    gnome-network-displays
     revdiff.packages.${pkgs.stdenv.hostPlatform.system}.default
     gnupg
     themeCmd
@@ -473,26 +494,13 @@ in
     wakeHeinzCmd
     antigravity-cli
 
-    # lf preview / cleaner
-    p7zip
-    unrar
-    unzip
-    xz
-    poppler
-    librsvg
-    file
-    ffmpegthumbnailer
-    exiftool
-    odt2txt
-    catdocx
-    gnumeric
-    catdoc
-    transmission_4
+    # core CLI / terminal
     kitty
-    trash-cli
+    file
+    which
+    xz
     zstd
     bzip2
-    which
 
     # rust. Not Node, not a JDK.
     cargo
@@ -547,17 +555,6 @@ in
   ];
 
   xdg.configFile = {
-    "lf/lfrc".source = "${files}/lf/lfrc";
-    "lf/preview" = {
-      source = "${files}/lf/preview";
-      executable = true;
-    };
-    "lf/cleaner" = {
-      source = "${files}/lf/cleaner";
-      executable = true;
-    };
-    "lf/icons".source = "${files}/lf/icons";
-
     "hypr/hyprland.lua".source = "${files}/hypr/hyprland.lua";
     "hypr/xdph.conf".source = "${files}/hypr/xdph.conf";
     "hypr/parse_monitor.lua".source = "${files}/hypr/parse_monitor.lua";

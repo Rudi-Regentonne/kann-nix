@@ -23,7 +23,21 @@
   };
 
   networking.networkmanager.enable = true;
-  networking.firewall.enable = true;
+  networking.firewall = {
+    enable = true;
+    # Miracast (gnome-network-displays) creates a p2p-wl* Wi-Fi Direct interface.
+    trustedInterfaces = [ "p2p-wl+" ];
+  };
+
+  services.avahi = {
+    enable = true;
+    nssmdns4 = true;
+    openFirewall = true;
+    publish = {
+      enable = true;
+      userServices = true;
+    };
+  };
 
   security.tpm2.enable = lib.mkDefault true;
 

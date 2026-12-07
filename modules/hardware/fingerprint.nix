@@ -28,7 +28,9 @@ in
     security.pam.services.login.fprintAuth = false;
     security.pam.services.sudo.fprintAuth = true;
     security.pam.services.polkit-1.fprintAuth = true;
-    security.pam.services.hyprlock.fprintAuth = true;
+    # hyprlock uses its own native D-Bus fingerprint auth (auth.fingerprint);
+    # enabling pam_fprintd here too causes both to fight over Claim/Verify.
+    security.pam.services.hyprlock.fprintAuth = false;
 
     security.polkit.extraConfig = ''
       polkit.addRule(function(action, subject) {

@@ -9,7 +9,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     revdiff.url = "github:umputun/revdiff";
-    cargo-anywhere.url = "path:/home/qajus/code/cargo-anywhere";
+    cargo-anywhere.url = "github:Rudi-Regentonne/cargo-anywhere";
 
     disko = {
       url = "github:nix-community/disko";

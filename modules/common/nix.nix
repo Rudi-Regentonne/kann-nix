@@ -39,9 +39,12 @@
     ];
   };
 
-  nix.gc = {
-    automatic = true;
-    dates = "weekly";
-    options = "--delete-older-than 14d";
+  programs.nh = {
+    enable = true;
+    flake = "/home/qajus/Frank";
+    clean = {
+      enable = true;
+      extraArgs = "--keep-since 14d --keep 5";
+    };
   };
 }
