@@ -10,6 +10,7 @@
   networking.hostName = "Heinz";
 
   mySystem.hardware = {
+    bluetooth.enable = true;
     laptop.enable = false;
     fingerprint.enable = false;
     secureBoot.enable = true;

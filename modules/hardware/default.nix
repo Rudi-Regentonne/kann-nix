@@ -4,6 +4,7 @@
 
 {
   imports = [
+    ./bluetooth.nix
     ./laptop.nix
     ./fingerprint.nix
     ./secure-boot.nix

@@ -39,6 +39,7 @@
   services.dhbw-vpn.enable = true;
 
   mySystem.hardware = {
+    bluetooth.enable = true;
     laptop.enable = true;
     fingerprint.enable = true;
     secureBoot.enable = true;

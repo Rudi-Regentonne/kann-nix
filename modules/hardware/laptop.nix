@@ -1,4 +1,4 @@
-# Laptop-specific hardware, power management, Bluetooth, and lid handling.
+# Laptop-specific hardware, power management, and lid handling.
 
 {
   config,
@@ -12,14 +12,10 @@ let
 in
 {
   options.mySystem.hardware.laptop = {
-    enable = lib.mkEnableOption "laptop power management, Bluetooth, fwupd, and lid switch rules";
+    enable = lib.mkEnableOption "laptop power management, fwupd, and lid switch rules";
   };
 
   config = lib.mkIf cfg.enable {
-    hardware.bluetooth.enable = true;
-    hardware.bluetooth.powerOnBoot = true;
-    services.blueman.enable = true;
-
     services.upower.enable = true;
     services.power-profiles-daemon.enable = true;
     # The daemon starts in balanced, and its state file is on the tmpfs root.
@@ -50,7 +46,6 @@ in
     };
 
     environment.persistence."/persist".directories = [
-      "/var/lib/bluetooth"
       "/var/lib/fwupd"
     ];
   };
