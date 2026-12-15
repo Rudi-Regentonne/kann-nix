@@ -113,10 +113,13 @@
     };
   };
   # Run as root (still sandboxed by DeviceAllow/PrivateNetwork/ProtectHome) because
-  # /dev/uinput has group::--- ACLs on live switch until udev re-triggers.
+  # karsten's udev rule sets /dev/uinput to OWNER="karsten-input", MODE="0600"
+  # (clobbering kanata's MODE="0660", GROUP="uinput" rule in 99-local.rules).
+  # Without CAP_DAC_OVERRIDE, even root fails to open /dev/uinput.
   systemd.services.kanata-default.serviceConfig = {
     DynamicUser = lib.mkForce false;
     PrivateUsers = lib.mkForce false;
+    CapabilityBoundingSet = lib.mkForce [ "CAP_DAC_OVERRIDE" ];
   };
 
   xdg.portal = {

@@ -10,6 +10,14 @@
     };
     revdiff.url = "github:umputun/revdiff";
     cargo-anywhere.url = "github:Rudi-Regentonne/cargo-anywhere";
+    wayland-bongocat = {
+      url = "github:saatvik333/wayland-bongocat";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    karsten = {
+      url = "github:DI0IK/karsten";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     disko = {
       url = "github:nix-community/disko";
@@ -48,6 +56,8 @@
       sops-nix,
       revdiff,
       cargo-anywhere,
+      wayland-bongocat,
+      karsten,
       nix-index-database,
       ...
     }@inputs:
@@ -76,6 +86,7 @@
             impermanence.nixosModules.impermanence
             lanzaboote.nixosModules.lanzaboote
             sops-nix.nixosModules.sops
+            karsten.nixosModules.default
             hostPath
             {
               home-manager = {
@@ -83,7 +94,7 @@
                 useUserPackages = true;
                 backupFileExtension = "hm-bak";
                 extraSpecialArgs = {
-                  inherit revdiff cargo-anywhere;
+                  inherit revdiff cargo-anywhere wayland-bongocat;
                   rustdeskPublicKeyFile = "/run/secrets/rustdesk-pub";
                 };
                 users.qajus = {

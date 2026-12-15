@@ -61,3 +61,17 @@ monitor_tag = "monitor0"
 [[profiles.altrhein.conditions.required_monitors]]
 description = "Samsung Electric Company SyncMaster 0x00000001"
 monitor_tag = "monitor1"
+
+
+[profiles.DHBW]
+config_file = "/home/qajus/.config/hyprdynamicmonitors/hyprconfigs/DHBW.go.tmpl"
+config_file_type = "template"
+[profiles.DHBW.conditions]
+
+[[profiles.DHBW.conditions.required_monitors]]
+description = "BOE NE135A1M-NY1"
+monitor_tag = "monitor0"
+
+[[profiles.DHBW.conditions.required_monitors]]
+description = "Panasonic Industry Company PT-VMZ51S 0x04340424"
+monitor_tag = "monitor1"

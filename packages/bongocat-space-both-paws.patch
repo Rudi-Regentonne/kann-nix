@@ -1,0 +1,12 @@
+diff --git a/include/graphics/paw_frame.h b/include/graphics/paw_frame.h
+index 49856ee..a6d6ab4 100644
+--- a/include/graphics/paw_frame.h
++++ b/include/graphics/paw_frame.h
+@@ -56,6 +56,7 @@ static inline unsigned paw_for_code(unsigned code) {
+   case BTN_MIDDLE:
+   case BTN_TASK:
+   case BTN_MODE:
++  case KEY_SPACE:
+     return PAW_BOTH;
+   default:
+     break;

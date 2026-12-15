@@ -1,6 +1,6 @@
 # home/home.nix -- user environment for qajus
 
-{ pkgs, config, revdiff, rustdeskPublicKeyFile, ... }:
+{ pkgs, config, revdiff, wayland-bongocat, rustdeskPublicKeyFile, ... }:
 
 let
   files = ./files;
@@ -31,8 +31,12 @@ let
       export PATH="$PATH:$(cat "$HOME/.Garmin/ConnectIQ/current-sdk.cfg")/bin"
     fi
     if command -v go >/dev/null 2>&1; then
-      export PATH="$PATH:$(go env GOPATH 2>/dev/null)/bin"
+      export PATH="$PATH:''${GOPATH:-$HOME/go}/bin"
     fi
+  '';
+
+  devenvHookZsh = pkgs.runCommand "devenv-hook.zsh" { } ''
+    ${pkgs.devenv}/bin/devenv hook zsh > "$out"
   '';
 
   themeCmd = pkgs.writeShellApplication {
@@ -99,6 +103,10 @@ let
     exec ${themeCmd}/bin/theme light
   '';
 
+  bongocatPkg = wayland-bongocat.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs (old: {
+    patches = (old.patches or [ ]) ++ [ ../packages/bongocat-space-both-paws.patch ];
+  });
+
   wakeHeinzCmd = pkgs.writeShellApplication {
     name = "wake-heinz";
     runtimeInputs = [
@@ -131,6 +139,7 @@ in
     ./modules/rustdesk.nix
     ./ssh.nix
     ./modules/antigravity.nix
+    ./modules/discord.nix
   ];
 
   home.username = "qajus";
@@ -174,6 +183,14 @@ in
   programs.zsh = {
     enable = true;
     inherit shellAliases;
+    completionInit = ''
+      autoload -Uz compinit
+      if [[ -n ''${ZDOTDIR:-$HOME}/.zcompdump(#qN.mh+24) ]]; then
+        compinit
+      else
+        compinit -C
+      fi
+    '';
     initContent = ''
       ${commonShellInit}
       eval "$(zoxide init zsh)"
@@ -183,7 +200,7 @@ in
         fortune -s | cowsay -f stegosaurus
       fi
 
-      eval "$(devenv hook zsh)"
+      source ${devenvHookZsh}
     '';
   };
 
@@ -315,6 +332,7 @@ in
     extraConfig = "include current-theme.conf";
   };
   services.swaync.enable = true;
+  services.hyprpolkitagent.enable = true;
 
   fonts.fontconfig.enable = true;
 
@@ -487,6 +505,7 @@ in
     threema-desktop
     gnome-network-displays
     revdiff.packages.${pkgs.stdenv.hostPlatform.system}.default
+    bongocatPkg
     gnupg
     themeCmd
     darkCmd
@@ -523,6 +542,7 @@ in
 
     _7zz
     fortune
+    lolcat
     cowsay
     freecad
     calculix-ccx
@@ -542,7 +562,6 @@ in
     bitwarden-cli
     chromium
     vscode
-    discord
     vesktop
     gram
     heroic
@@ -586,6 +605,7 @@ in
       executable = true;
     };
     "waybar/blank.png".source = "${files}/waybar/blank.png";
+    "waybar/bongocat.conf".source = "${files}/waybar/bongocat.conf";
 
     "kitty/dark-theme.conf".source = "${pkgs.kitty-themes}/share/kitty-themes/themes/Catppuccin-Mocha.conf";
     "kitty/light-theme.conf".source = "${pkgs.kitty-themes}/share/kitty-themes/themes/Catppuccin-Latte.conf";
@@ -670,6 +690,23 @@ in
     };
     Install = {
       WantedBy = [ "graphical-session.target" ];
+    };
+  };
+
+  systemd.user.services.wayland-bongocat = {
+    Unit = {
+      Description = "Wayland Bongo Cat Overlay for Waybar";
+      PartOf = [ "graphical-session.target" "waybar.service" ];
+      After = [ "graphical-session.target" "waybar.service" ];
+    };
+    Service = {
+      Type = "simple";
+      ExecStart = "${bongocatPkg}/bin/bongocat --watch-config --config ${config.xdg.configHome}/waybar/bongocat.conf";
+      Restart = "on-failure";
+      RestartSec = 1;
+    };
+    Install = {
+      WantedBy = [ "graphical-session.target" "waybar.service" ];
     };
   };
 

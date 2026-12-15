@@ -39,6 +39,11 @@
     };
   };
 
+  services.karsten = {
+    enable = true;
+    receiver.enable = false;
+  };
+
   security.tpm2.enable = lib.mkDefault true;
 
   services.gvfs.enable = true;

@@ -32,6 +32,7 @@
     extraGroups = [
       "wheel"
       "networkmanager"
+      "karsten"
       "video"
       "audio"
       "input"
