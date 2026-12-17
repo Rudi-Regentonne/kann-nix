@@ -145,17 +145,43 @@ hl.animation({ leaf = "specialWorkspace",    enabled = true, speed = 4.0,  bezie
 hl.animation({ leaf = "specialWorkspaceIn",  enabled = true, speed = 4.0,  bezier = "easeOutQuint", style = "slidevert" })
 hl.animation({ leaf = "specialWorkspaceOut", enabled = true, speed = 4.0,  bezier = "easeOutQuint", style = "slidevert" })
 
+-- Super+S (magic) slides in from the bottom; Super+D (magic2) slides in from the top.
+hl.workspace_rule({
+    workspace = "special:magic",
+    animation = "slidevert 100%",
+})
+hl.workspace_rule({
+    workspace = "special:magic2",
+    animation = "slidevert -100%",
+})
+
 hl.gesture({
     fingers   = 3,
     direction = "horizontal",
     action    = "workspace",
 })
 
+local function swipe_special(target, opposite)
+    return function()
+        local active = hl.get_active_special_workspace()
+        if active and active.name == "special:" .. opposite then
+            hl.dispatch(hl.dsp.workspace.toggle_special(opposite))
+        else
+            hl.dispatch(hl.dsp.workspace.toggle_special(target))
+        end
+    end
+end
+
 hl.gesture({
-    fingers        = 3,
-    direction      = "vertical",
-    action         = "special",
-    workspace_name = "magic",
+    fingers   = 3,
+    direction = "down",
+    action    = swipe_special("magic2", "magic"),
+})
+
+hl.gesture({
+    fingers   = 3,
+    direction = "up",
+    action    = swipe_special("magic", "magic2"),
 })
 
 hl.device({
